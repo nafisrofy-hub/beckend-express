@@ -1,21 +1,34 @@
 import { Request, Response } from "express";
-
-export const getUser = (req: Request, res: Response) => {
-    const user = [
-        { id: 1, name: "Panji"},
-        { id: 2, name: "Davi"}
-    ];
-    res.json({
-        status: "Success",
-        data: user
-    });
+import { db } from "../db";
+import { users } from "../db/schema";
+export const getUser = async(req: Request, res: Response) => {
+    try {
+        const allUsers = await db.select().from(users);
+        
+        res.json({
+            status: "Success",
+            data: allUsers
+        });
+    } catch (error) {
+        res.status(500).json({
+            message: "Gagal mengambil data user",
+        });
+    }
 };
 
-export const createUser = (req: Request, res: Response) => {
+export const createUser = async (req: Request, res: Response) => {
+  try {
     const { name } = req.body;
+
+    await db.insert(users).values({ name : name });
 
     res.status(201).json({
         status: "Success",
-        message: `User ${name} berhasil dibuat`
+        message: `User dengan nama ${name} berhasil dibuat`,
     });
+  } catch (error) {
+    res.status(500).json({
+      message: "Gagal membuat user",
+    });
+  }
 };
